@@ -1,0 +1,108 @@
+# Gold-standard example agent-catalog source.
+# This is the YAML a publisher authors. The reference server's `build` command
+# normalizes it to canonical JSON and writes it to the well-known path.
+
+agentCatalogVersion: 1
+origin: https://acme.example
+name: Acme Corp
+description: |
+  Acme exposes billing and support APIs, two MCP servers, two A2A agents,
+  and an installable agent-skill library.
+publisher:
+  name: Acme Inc.
+  url: https://acme.example
+  contact: agents@acme.example
+
+# REST APIs exposed by this origin. Both directly-pointed (OpenAPI) and
+# umbrella-pointed (api-catalog) forms shown.
+apis:
+  - id: billing-api
+    name: Billing API
+    description: Query and modify customer billing state, invoices, and payment methods.
+    format: openapi
+    url: https://acme.example/openapi.yaml
+    requires:
+      identity: web-bot-auth-main
+      authorization: oauth-main
+
+  - id: all-apis
+    name: All Acme APIs
+    description: RFC 9727 api-catalog indexing every Acme API.
+    format: api-catalog
+    url: https://acme.example/.well-known/api-catalog
+
+# MCP servers exposed by this origin. Mix of HTTP and stdio transports.
+mcps:
+  - id: search-mcp
+    name: Acme search
+    description: Search Acme's product catalog and knowledge base.
+    transport: http
+    url: https://mcp.acme.example/search
+    card: https://mcp.acme.example/.well-known/mcp.json
+    requires:
+      authorization: oauth-main
+
+  - id: filesystem-mcp
+    name: Filesystem MCP
+    description: Reads and writes files in the workspace.
+    transport: stdio
+    command: acme-mcp-fs
+    args:
+      - --root
+      - /workspace
+    install:
+      npm: "@acme/mcp-filesystem@^1.2.0"
+      pypi: "acme-mcp-filesystem>=1.2,<2"
+
+# A2A agents exposed by this origin. The umbrella's distinctive feature:
+# multiple A2A agents listed under one catalog.
+agents:
+  - id: support-agent
+    name: Acme support
+    description: Handles tier-1 customer support inquiries via A2A.
+    card: https://acme.example/agents/support/.well-known/agent-card.json
+
+# Installable SKILL.md skills (vercel-labs/skills format).
+skills:
+  - id: billing-helper
+    name: billing-helper
+    description: Use this when the user asks to look up an Acme invoice or update a payment method.
+    source: acmecorp/agent-skills/tree/abc123def456/skills/billing-helper
+    pinned: true
+    commit: abc123def456
+
+# Client SDKs.
+sdks:
+  - id: ts-client
+    name: "@acme/client"
+    description: Official Acme TypeScript client.
+    language: typescript
+    package: "npm:@acme/client@^2.0.0"
+    docs: https://acme.example/sdk/typescript
+
+# Documentation for context ingestion. Token-budget hints help agents decide
+# whether to fetch.
+docs:
+  - id: rate-limits
+    name: Rate limit policy
+    description: Acme's per-tier rate limits, retry behavior, and 429 response shape.
+    whenToUse: Read this if you receive a 429 from any Acme API.
+    url: https://acme.example/docs/rate-limits.md
+    tokens: 1200
+    purpose: rate-limits
+
+# Two-layer auth model: identity (who) + authorization (what).
+auth:
+  identity:
+    - id: web-bot-auth-main
+      name: Web Bot Auth
+      scheme: web-bot-auth
+      description: Acme accepts agent identity via Web Bot Auth (RFC 9421-based, IETF draft).
+      keyDirectoryUrl: https://acme.example/.well-known/web-bot-auth
+
+  authorization:
+    - id: oauth-main
+      name: OAuth 2.0
+      scheme: oauth2
+      description: Use the authorization-code flow for user-scoped access; client-credentials for service-scoped.
+      metadataUrl: https://acme.example/.well-known/oauth-authorization-server
