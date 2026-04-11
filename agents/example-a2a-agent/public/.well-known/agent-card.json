@@ -1,0 +1,51 @@
+{
+  "id": "acme-support-agent",
+  "name": "Acme Support",
+  "description": "Tier-1 customer support agent for Acme. Answers product questions, looks up account status, and escalates to human support when needed.",
+  "provider": {
+    "name": "Acme Inc.",
+    "url": "https://acme.example"
+  },
+  "version": "0.1.0",
+  "serviceEndpoint": "https://agents.acme.example/support",
+  "interfaces": ["json-rpc"],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extendedAgentCard": false
+  },
+  "skills": [
+    {
+      "id": "answer-question",
+      "name": "Answer support question",
+      "description": "Accepts a support question and returns an answer or escalation note.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "question": { "type": "string" } },
+        "required": ["question"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "answer": { "type": "string" },
+          "escalate": { "type": "boolean" }
+        }
+      },
+      "acceptedInputTypes": ["text/plain", "application/json"],
+      "producedOutputTypes": ["application/json"]
+    }
+  ],
+  "securitySchemes": {
+    "oauth2-main": {
+      "type": "oauth2",
+      "flows": {
+        "authorizationCode": {
+          "authorizationUrl": "https://acme.example/oauth/authorize",
+          "tokenUrl": "https://acme.example/oauth/token",
+          "scopes": { "support:read": "Read support tickets", "support:write": "Create support tickets" }
+        }
+      }
+    }
+  },
+  "security": [{ "oauth2-main": ["support:read"] }]
+}
