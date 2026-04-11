@@ -1,0 +1,18 @@
+{
+  "mcpVersion": "2025-06-18",
+  "name": "acme-status",
+  "version": "0.0.0",
+  "description": "Returns server uptime and health metrics for Acme infrastructure.",
+  "transport": "http",
+  "endpoint": "https://mcp.acme.example/status",
+  "tools": [
+    {
+      "name": "status",
+      "description": "Returns the current server uptime in seconds."
+    }
+  ],
+  "vendor": {
+    "name": "Acme Inc.",
+    "url": "https://acme.example"
+  }
+}
