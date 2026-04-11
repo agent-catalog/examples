@@ -1,0 +1,16 @@
+{
+  "name": "@agent-catalog-examples/mcp-stdio-search",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "acme-mcp-fs": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.0",
+    "typescript": "^5.6.0"
+  }
+}
