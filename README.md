@@ -22,6 +22,7 @@ A complete reference deployment demonstrating every feature of agent-catalog v1.
 - `cursor.md`
 - `codex.md`
 - `opencode.md`
+- `openclaw.md`
 - `generic.md` — the baseline; other walkthroughs override harness-specific steps
 
 ## Using the bundle
